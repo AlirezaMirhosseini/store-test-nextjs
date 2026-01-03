@@ -1,25 +1,33 @@
+// src/app/stores/page.js
+'use client';
+
+import { useState, useEffect } from 'react';
 import { getShops } from '@/lib/api';
 import StoreCard from '@/components/StoreCard';
-import { Package, Store, ArrowRight } from 'lucide-react';
+import { Package, Store, ArrowRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 
-export const metadata = {
-  title: 'فروشگاه‌های همکار - توليدات ملی',
-  description: 'لیست فروشگاه‌های همکار با توليدات ملی',
-};
+export default function StoresPage() {
+  const [shops, setShops] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-export default async function StoresPage() {
-  let shops = [];
-  let meta = null;
-  let error = null;
-
-  try {
-    const data = await getShops(1, 100); // دریافت 100 فروشگاه
-    shops = data.shops;
-    meta = data.meta;
-  } catch (err) {
-    error = err.message;
-  }
+  useEffect(() => {
+    async function fetchShops() {
+      try {
+        const data = await getShops(1, 100);
+        setShops(data.shops);
+        setMeta(data.meta);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchShops();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" dir="rtl">
@@ -36,12 +44,40 @@ export default async function StoresPage() {
             
             <Link
               href="/"
-              className="flex items-center gap-2 text-gray-700 hover:text-blue-600 font-semibold transition"
+              className="hidden md:flex items-center gap-2 text-gray-700 hover:text-blue-600 font-semibold transition"
             >
               <ArrowRight className="w-5 h-5" />
               بازگشت به صفحه اصلی
             </Link>
+            
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6 text-gray-700" />
+              ) : (
+                <Menu className="w-6 h-6 text-gray-700" />
+              )}
+            </button>
           </div>
+          
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden py-4 border-t">
+              <div className="flex flex-col gap-4">
+                <Link 
+                  href="/" 
+                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <ArrowRight className="w-5 h-5" />
+                  بازگشت به صفحه اصلی
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </nav>
 
@@ -71,7 +107,13 @@ export default async function StoresPage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 py-12">
-        {error ? (
+        {loading ? (
+          // حالت لودینگ
+          <div className="flex flex-col items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mb-4"></div>
+            <p className="text-gray-600 text-lg">در حال بارگذاری فروشگاه‌ها...</p>
+          </div>
+        ) : error ? (
           // نمایش خطا
           <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-8 text-center">
             <div className="text-6xl mb-4">⚠️</div>

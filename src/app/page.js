@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Store, Phone, MapPin, Star, Calendar, Package, Shield, TrendingUp, Users, CheckCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Store, Phone, MapPin, Star, Calendar, Package, Shield, TrendingUp, Users, CheckCircle, Menu, X } from 'lucide-react';
 
 // داده‌های 20 فروشگاه
 const stores = [
@@ -12,7 +12,7 @@ const stores = [
     city: 'تهران',
     address: 'تهران، خیابان ولیعصر، پلاک 1234',
     phone: '021-88776655',
-    description: 'فروشگاه‌ زنجیره‌ای شمال تهران با بیش از 15 سال سابقه',
+    description: 'یکی از بزرگترین فروشگاه‌های زنجیره‌ای شمال تهران با بیش از 15 سال سابقه',
     image: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=600',
     rating: 4.8,
     joinedDate: '1398/05/12',
@@ -271,6 +271,7 @@ export default function LandingPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showAllStores, setShowAllStores] = useState(false);
   const [selectedStore, setSelectedStore] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   const slidesToShow = 3;
   const maxSlide = Math.ceil(stores.length / slidesToShow) - 1;
@@ -301,13 +302,51 @@ export default function LandingPage() {
                   توليدات ملی
                 </span>
               </div>
+              <div className="hidden md:flex gap-8">
+                <a href="#" className="text-gray-700 hover:text-blue-600 font-semibold transition">خانه</a>
+                <a href="#products" className="text-gray-700 hover:text-blue-600 font-semibold transition">محصولات</a>
+                <a href="#stores" className="text-gray-700 hover:text-blue-600 font-semibold transition">فروشگاه‌ها</a>
+                <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition">درباره ما</a>
+                <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition">تماس</a>
+              </div>
               <button
                 onClick={() => setSelectedStore(null)}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
+                className="hidden md:block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
               >
                 بازگشت
               </button>
+              
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6 text-gray-700" />
+                ) : (
+                  <Menu className="w-6 h-6 text-gray-700" />
+                )}
+              </button>
             </div>
+            
+            {/* Mobile Menu */}
+            {mobileMenuOpen && (
+              <div className="md:hidden py-4 border-t">
+                <div className="flex flex-col gap-4">
+                  <a href="#" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">خانه</a>
+                  <a href="#products" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">محصولات</a>
+                  <a href="#stores" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">فروشگاه‌ها</a>
+                  <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">درباره ما</a>
+                  <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">تماس</a>
+                  <button
+                    onClick={() => setSelectedStore(null)}
+                    className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition mx-4"
+                  >
+                    بازگشت
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </nav>
 
@@ -439,11 +478,40 @@ export default function LandingPage() {
               </div>
               <button
                 onClick={() => setShowAllStores(false)}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
+                className="hidden md:block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"
               >
                 بازگشت به صفحه اصلی
               </button>
+              
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6 text-gray-700" />
+                ) : (
+                  <Menu className="w-6 h-6 text-gray-700" />
+                )}
+              </button>
             </div>
+            
+            {/* Mobile Menu */}
+            {mobileMenuOpen && (
+              <div className="md:hidden py-4 border-t">
+                <div className="flex flex-col gap-4">
+                  <button
+                    onClick={() => {
+                      setShowAllStores(false);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2 text-right"
+                  >
+                    بازگشت به صفحه اصلی
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </nav>
 
@@ -532,10 +600,38 @@ export default function LandingPage() {
               <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition">درباره ما</a>
               <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition">تماس</a>
             </div>
-            <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            <button className="hidden md:block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
               ورود / ثبت‌نام
             </button>
+            
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6 text-gray-700" />
+              ) : (
+                <Menu className="w-6 h-6 text-gray-700" />
+              )}
+            </button>
           </div>
+          
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden py-4 border-t">
+              <div className="flex flex-col gap-4">
+                <a href="/" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">خانه</a>
+                <a href="#products" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2" onClick={() => setMobileMenuOpen(false)}>محصولات</a>
+                <a href="/stores" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">فروشگاه‌ها</a>
+                <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2" onClick={() => setMobileMenuOpen(false)}>درباره ما</a>
+                <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2" onClick={() => setMobileMenuOpen(false)}>تماس</a>
+                <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition mx-4">
+                  ورود / ثبت‌نام
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </nav>
 
@@ -793,7 +889,7 @@ export default function LandingPage() {
           </div>
           
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>©  توليدات ملی. تمامی حقوق محفوظ است.</p>
+            <p>© توليدات ملی. تمامی حقوق محفوظ است.</p>
           </div>
         </div>
       </footer>
