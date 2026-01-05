@@ -1,9 +1,79 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Store, Phone, MapPin, Star, Calendar, Package, Shield, TrendingUp, Users, CheckCircle, Menu, X } from 'lucide-react';
+import Footer from '@/components/footer';
+import { ChevronLeft, ChevronRight, Store, Phone, MapPin, Star, Calendar, Shield, TrendingUp, Users, CheckCircle, Menu, X, User, ShoppingCart, Package, Mail, Instagram, Facebook, Twitter, Linkedin, Clock, Headphones } from 'lucide-react';
 
-// داده‌های 20 فروشگاه
+// داده‌های محصولات برگزیده (نمونه)
+const featuredProducts = [
+  {
+    id: 1,
+    name: 'زیتون اعلا رودبار',
+    store: 'فروشگاه آسا مارکت',
+    image: 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?w=600',
+    price: '113,000',
+    originalPrice: '150,000',
+    discount: 25,
+    weight: '1100 گرم',
+    rating: 5,
+    reviews: 72,
+    inStock: true
+  },
+  {
+    id: 2,
+    name: 'رب گوجه فرنگی درجه یک',
+    store: 'فروشگاه رفاه',
+    image: 'https://images.unsplash.com/photo-1599629954294-1fdb4f50faa9?w=600',
+    price: '85,000',
+    originalPrice: '110,000',
+    discount: 23,
+    weight: '800 گرم',
+    rating: 4.8,
+    reviews: 156,
+    inStock: true
+  },
+  {
+    id: 3,
+    name: 'روغن زیتون خالص',
+    store: 'هایپرمارکت شهروند',
+    image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600',
+    price: '295,000',
+    originalPrice: '380,000',
+    discount: 22,
+    weight: '500 میلی لیتر',
+    rating: 4.9,
+    reviews: 89,
+    inStock: true
+  },
+  {
+    id: 4,
+    name: 'عسل طبیعی کوهستان',
+    store: 'فروشگاه برکت',
+    image: 'https://images.unsplash.com/photo-1587049352846-4a222e784210?w=600',
+    price: '245,000',
+    originalPrice: '320,000',
+    discount: 23,
+    weight: '1 کیلوگرم',
+    rating: 5,
+    reviews: 203,
+    inStock: true
+  },
+  {
+    id: 5,
+    name: 'پنیر سفید محلی',
+    store: 'سوپرمارکت سپهر',
+    image: 'https://images.unsplash.com/photo-1452195100486-9cc805987862?w=600',
+    price: '125,000',
+    originalPrice: '160,000',
+    discount: 22,
+    weight: '400 گرم',
+    rating: 4.7,
+    reviews: 134,
+    inStock: true
+  }
+];
+
+// داده‌های فروشگاه‌ها
 const stores = [
   {
     id: 1,
@@ -272,6 +342,7 @@ export default function LandingPage() {
   const [showAllStores, setShowAllStores] = useState(false);
   const [selectedStore, setSelectedStore] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [productSlide, setProductSlide] = useState(0);
   
   const slidesToShow = 3;
   const maxSlide = Math.ceil(stores.length / slidesToShow) - 1;
@@ -282,6 +353,14 @@ export default function LandingPage() {
 
   const prevSlide = () => {
     setCurrentSlide(prev => (prev <= 0 ? maxSlide : prev - 1));
+  };
+  
+  const nextProductSlide = () => {
+    setProductSlide(prev => (prev >= featuredProducts.length - 1 ? 0 : prev + 1));
+  };
+
+  const prevProductSlide = () => {
+    setProductSlide(prev => (prev <= 0 ? featuredProducts.length - 1 : prev - 1));
   };
 
   const visibleStores = stores.slice(
@@ -600,9 +679,9 @@ export default function LandingPage() {
               <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition">درباره ما</a>
               <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition">تماس</a>
             </div>
-            <button className="hidden md:block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            <a href="/auth" className="hidden md:block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
               ورود / ثبت‌نام
-            </button>
+            </a>
             
             {/* Mobile Menu Button */}
             <button
@@ -626,9 +705,9 @@ export default function LandingPage() {
                 <a href="/stores" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2">فروشگاه‌ها</a>
                 <a href="#about" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2" onClick={() => setMobileMenuOpen(false)}>درباره ما</a>
                 <a href="#contact" className="text-gray-700 hover:text-blue-600 font-semibold transition px-4 py-2" onClick={() => setMobileMenuOpen(false)}>تماس</a>
-                <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition mx-4">
+                <a href="/auth" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition mx-4">
                   ورود / ثبت‌نام
-                </button>
+                </a>
               </div>
             </div>
           )}
@@ -641,23 +720,19 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <p className="mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   محصولات باکیفیت
-                </span>
-                <br />
-                <span className="text-gray-800">برای فروشگاه شما</span>
+                </p>
+                <p className="text-gray-800">برای فروشگاه شما</p>
               </h1>
               <p className="text-xl text-gray-600 leading-relaxed">
                 تامین‌کننده معتبر محصولات ملی با بیش از 15 سال سابقه درخشان.
                 کیفیت برتر، قیمت مناسب و خدمات حرفه‌ای
               </p>
               <div className="flex gap-4">
-                <button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all transform hover:scale-105">
+                <a href="/auth" className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all transform hover:scale-105">
                   شروع همکاری
-                </button>
-                <button className="border-2 border-blue-600 text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition">
-                  مشاهده محصولات
-                </button>
+                </a>
               </div>
             </div>
             <div className="relative">
@@ -710,6 +785,336 @@ export default function LandingPage() {
                 تیم پشتیبانی ما همیشه آماده پاسخگویی به سوالات و نیازهای شما هستند
               </p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Featured Products Section */}
+      <div className="py-20 bg-gradient-to-br from-purple-50 to-blue-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+              محصولات برگزیده
+            </h2>
+            <p className="text-xl text-gray-600">
+              بهترین محصولات با کیفیت عالی و قیمت مناسب
+            </p>
+          </div>
+
+          <div className="relative">
+            {/* Slider Container */}
+            <div className="overflow-hidden">
+              <div 
+                className="flex gap-6 transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(${productSlide * (100 / 3)}%)` }}
+              >
+                {featuredProducts.map((product) => (
+                  <a 
+                    href={`/products/${product.id}`} 
+                    key={product.id} 
+                    className="flex-shrink-0 w-full md:w-1/3 group"
+                  >
+                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden transform hover:-translate-y-2">
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        {product.discount > 0 && (
+                          <div className="absolute top-3 left-3 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            {product.discount}% تخفیف
+                          </div>
+                        )}
+                        <div className="absolute top-3 right-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                          موجود
+                        </div>
+                      </div>
+                      
+                      <div className="p-5">
+                        <h3 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition line-clamp-1">
+                          {product.name}
+                        </h3>
+                        <p className="text-sm text-gray-500 mb-3">
+                          {product.store}
+                        </p>
+                        
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="flex">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3 h-3 ${
+                                  i < Math.floor(product.rating)
+                                    ? 'fill-yellow-400 text-yellow-400'
+                                    : 'text-gray-300'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-gray-600">({product.reviews})</span>
+                        </div>
+
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <div className="text-xl font-bold text-blue-600">
+                              {product.price} تومان
+                            </div>
+                            {product.originalPrice && (
+                              <div className="text-xs text-gray-400 line-through">
+                                {product.originalPrice} تومان
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {product.weight}
+                          </div>
+                        </div>
+
+                        <button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2.5 rounded-xl font-bold hover:shadow-xl transition text-sm">
+                          مشاهده جزئیات
+                        </button>
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <button
+              onClick={prevProductSlide}
+              className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full shadow-xl hover:bg-gray-100 transition z-10"
+            >
+              <ChevronLeft className="w-6 h-6 text-gray-800" />
+            </button>
+            <button
+              onClick={nextProductSlide}
+              className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full shadow-xl hover:bg-gray-100 transition z-10"
+            >
+              <ChevronRight className="w-6 h-6 text-gray-800" />
+            </button>
+
+            {/* Mobile Touch Navigation */}
+            <div className="md:hidden flex justify-center gap-2 mt-6">
+              {featuredProducts.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setProductSlide(idx)}
+                  className={`w-2 h-2 rounded-full transition ${
+                    productSlide === idx ? 'bg-blue-600 w-6' : 'bg-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Roadmap Section - Enhanced Version */}
+      <div className="relative bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 py-20 overflow-hidden">
+        {/* Animated Background */}
+        <div className="absolute inset-0">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              مسیر موفقیت شما در توليدات ملی
+            </h2>
+            <p className="text-xl text-blue-200">
+              در 4 مرحله ساده به موفقیت برسید
+            </p>
+          </div>
+
+          {/* Desktop Timeline - Creative Version */}
+          <div className="hidden md:block relative">
+            {/* Animated Path Line */}
+            <svg className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-32" style={{ zIndex: 0 }}>
+              <defs>
+                <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#3B82F6" />
+                  <stop offset="50%" stopColor="#9333EA" />
+                  <stop offset="100%" stopColor="#EC4899" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 50 80 Q 400 20, 750 80 T 1450 80"
+                stroke="url(#pathGradient)"
+                strokeWidth="4"
+                fill="none"
+                strokeDasharray="10 5"
+                className="animate-pulse"
+              />
+            </svg>
+
+            <div className="grid grid-cols-4 gap-8 relative" style={{ zIndex: 1 }}>
+              {/* Step 1 */}
+              <div className="flex flex-col items-center group">
+                <div className="relative mb-6">
+                  {/* Glow Effect */}
+                  <div className="absolute inset-0 bg-blue-500 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
+                  
+                  {/* Main Circle */}
+                  <div className="relative bg-gradient-to-br from-blue-500 to-blue-700 w-28 h-28 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform">
+                    <div className="text-center">
+                      <div className="text-4xl font-bold text-white mb-1">1</div>
+                      <User className="w-6 h-6 text-white/80 mx-auto" />
+                    </div>
+                  </div>
+
+                  {/* Decorative Circle */}
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-blue-400 rounded-full opacity-50 animate-ping"></div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl text-center border border-white/20 transform group-hover:-translate-y-2 transition-transform">
+                  <h3 className="text-xl font-bold text-white mb-3">ثبت نام</h3>
+                  <p className="text-blue-200 text-sm leading-6">
+                    ثبت نام در سایت اولین قدم می باشد
+                  </p>
+                  <div className="mt-4 flex justify-center">
+                    <div className="w-12 h-1 bg-gradient-to-r from-blue-400 to-transparent rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 2 */}
+              <div className="flex flex-col items-center group">
+                <div className="relative mb-6">
+                  <div className="absolute inset-0 bg-purple-500 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
+                  
+                  <div className="relative bg-gradient-to-br from-purple-500 to-purple-700 w-28 h-28 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform">
+                    <div className="text-center">
+                      <div className="text-4xl font-bold text-white mb-1">2</div>
+                      <Package className="w-6 h-6 text-white/80 mx-auto" />
+                    </div>
+                  </div>
+
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-purple-400 rounded-full opacity-50 animate-ping delay-200"></div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl text-center border border-white/20 transform group-hover:-translate-y-2 transition-transform">
+                  <h3 className="text-xl font-bold text-white mb-3">ثبت محصولات</h3>
+                  <p className="text-purple-200 text-sm leading-6">
+                    محصولات خود را در فروشگاه قرار دهید
+                  </p>
+                  <div className="mt-4 flex justify-center">
+                    <div className="w-12 h-1 bg-gradient-to-r from-purple-400 to-transparent rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3 */}
+              <div className="flex flex-col items-center group">
+                <div className="relative mb-6">
+                  <div className="absolute inset-0 bg-pink-500 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
+                  
+                  <div className="relative bg-gradient-to-br from-pink-500 to-pink-700 w-28 h-28 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform">
+                    <div className="text-center">
+                      <div className="text-4xl font-bold text-white mb-1">3</div>
+                      <ShoppingCart className="w-6 h-6 text-white/80 mx-auto" />
+                    </div>
+                  </div>
+
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-pink-400 rounded-full opacity-50 animate-ping delay-500"></div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl text-center border border-white/20 transform group-hover:-translate-y-2 transition-transform">
+                  <h3 className="text-xl font-bold text-white mb-3">تکمیل خرید</h3>
+                  <p className="text-pink-200 text-sm leading-6">
+                    اطلاعات تکمیلی را وارد نمایید
+                  </p>
+                  <div className="mt-4 flex justify-center">
+                    <div className="w-12 h-1 bg-gradient-to-r from-pink-400 to-transparent rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 4 */}
+              <div className="flex flex-col items-center group">
+                <div className="relative mb-6">
+                  <div className="absolute inset-0 bg-green-500 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
+                  
+                  <div className="relative bg-gradient-to-br from-green-500 to-green-700 w-28 h-28 rounded-full flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform">
+                    <div className="text-center">
+                      <div className="text-4xl font-bold text-white mb-1">4</div>
+                      <TrendingUp className="w-6 h-6 text-white/80 mx-auto" />
+                    </div>
+                  </div>
+
+                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-green-400 rounded-full opacity-50 animate-ping delay-700"></div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl text-center border border-white/20 transform group-hover:-translate-y-2 transition-transform">
+                  <h3 className="text-xl font-bold text-white mb-3">فروش موفق</h3>
+                  <p className="text-green-200 text-sm leading-6">
+                    از فروشگاه خود لذت ببرید
+                  </p>
+                  <div className="mt-4 flex justify-center">
+                    <div className="w-12 h-1 bg-gradient-to-r from-green-400 to-transparent rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Floating Icons */}
+            <div className="absolute top-10 left-20 animate-bounce delay-300">
+              <div className="bg-white/10 p-3 rounded-full backdrop-blur-sm">
+                <Star className="w-6 h-6 text-yellow-300" />
+              </div>
+            </div>
+            <div className="absolute bottom-10 right-20 animate-bounce delay-700">
+              <div className="bg-white/10 p-3 rounded-full backdrop-blur-sm">
+                <CheckCircle className="w-6 h-6 text-green-300" />
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Timeline - Vertical Path */}
+          <div className="md:hidden space-y-8 relative">
+            {/* Vertical Line */}
+            <div className="absolute right-8 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 via-purple-500 to-green-500 rounded-full"></div>
+
+            {[
+              { num: 1, title: 'ثبت نام', desc: 'ثبت نام در سایت اولین قدم می باشد', color: 'blue', icon: User },
+              { num: 2, title: 'ثبت محصولات', desc: 'محصولات خود را در فروشگاه قرار دهید', color: 'purple', icon: Package },
+              { num: 3, title: 'تکمیل خرید', desc: 'اطلاعات تکمیلی را وارد نمایید', color: 'pink', icon: ShoppingCart },
+              { num: 4, title: 'فروش موفق', desc: 'از فروشگاه خود لذت ببرید', color: 'green', icon: TrendingUp }
+            ].map((step) => {
+              const IconComponent = step.icon;
+              return (
+                <div key={step.num} className="flex gap-4 items-start relative">
+                  <div className="relative flex-shrink-0">
+                    <div className={`absolute inset-0 bg-${step.color}-500 rounded-full blur-lg opacity-50`}></div>
+                    <div className={`relative bg-gradient-to-br from-${step.color}-500 to-${step.color}-700 w-16 h-16 rounded-full flex items-center justify-center shadow-xl z-10`}>
+                      <div className="text-center">
+                        <span className="text-xl font-bold text-white">{step.num}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-white/10 backdrop-blur-sm p-5 rounded-xl flex-1 border border-white/20">
+                    <div className="flex items-center gap-3 mb-2">
+                      <IconComponent className="w-5 h-5 text-white" />
+                      <h3 className="text-lg font-bold text-white">{step.title}</h3>
+                    </div>
+                    <p className={`text-${step.color}-200 text-sm leading-6`}>{step.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Call to Action */}
+          <div className="text-center mt-16">
+            <a
+              href="/auth"
+              className="inline-block bg-white text-blue-900 px-12 py-5 rounded-2xl font-bold text-xl hover:shadow-2xl transition-all transform hover:scale-105"
+            >
+              همین الان شروع کنید
+            </a>
           </div>
         </div>
       </div>
@@ -838,61 +1243,8 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <Package className="w-8 h-8" />
-                <span className="text-2xl font-bold">توليدات ملی</span>
-              </div>
-              <p className="text-gray-400 leading-7">
-                تامین‌کننده معتبر محصولات با کیفیت برای فروشگاه‌های سراسر کشور
-              </p>
-            </div>
-            
-            <div>
-              <h3 className="text-xl font-bold mb-4">دسترسی سریع</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">خانه</a></li>
-                <li><a href="#" className="hover:text-white transition">محصولات</a></li>
-                <li><a href="#" className="hover:text-white transition">فروشگاه‌ها</a></li>
-                <li><a href="#" className="hover:text-white transition">درباره ما</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="text-xl font-bold mb-4">خدمات</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition">پشتیبانی</a></li>
-                <li><a href="#" className="hover:text-white transition">سوالات متداول</a></li>
-                <li><a href="#" className="hover:text-white transition">قوانین و مقررات</a></li>
-                <li><a href="#" className="hover:text-white transition">حریم خصوصی</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="text-xl font-bold mb-4">تماس با ما</h3>
-              <ul className="space-y-3 text-gray-400">
-                <li className="flex items-center gap-2">
-                  <Phone className="w-5 h-5" />
-                  <span dir="ltr">021-12345678</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5" />
-                  <span>تهران، خیابان آزادی</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>© توليدات ملی. تمامی حقوق محفوظ است.</p>
-          </div>
-        </div>
-      </footer>
+      
+      <Footer />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { getShops } from '@/lib/api';
+import Footer from '@/components/footer';
 import StoreCard from '@/components/StoreCard';
 import { Package, Store, ArrowRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
@@ -201,15 +202,7 @@ export default function StoresPage() {
           </>
         )}
       </div>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-8 mt-16">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-gray-400">
-            © توليدات ملی. تمامی حقوق محفوظ است.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
